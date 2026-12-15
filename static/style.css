@@ -1,0 +1,1092 @@
+/* ── Local font (vendored — no Google Fonts CDN needed) ─────────────────── */
+@font-face {
+    font-family: 'Share Tech Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/static/vendor/ShareTechMono.woff2') format('woff2');
+}
+
+/* ── GestoBot V2 – eDEX-UI Style Dashboard ──────────────────────────────── */
+
+:root {
+    --bg: #030c06;
+    --bg2: #080f09;
+    --border: #0f5a1a;
+    --border-glow: #12ff45;
+    --text: #0de050;
+    --text-dim: #2aaa44;
+    --text-mute: #194d25;
+    --accent: #00ffcc;
+    --accent2: #ff4f00;
+    --red: #ff2222;
+    --panel-w-l: 260px;
+    --panel-w-r: 270px;
+    --header-h: 28px;
+    --footer-h: 54px;
+    --font: 'Share Tech Mono', 'Courier New', monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+}
+
+/* ── Scanline overlay ───────────────────────────────────────────────────── */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom,
+            transparent 0px, transparent 3px,
+            rgba(0, 0, 0, 0.25) 3px, rgba(0, 0, 0, 0.25) 4px);
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* ── Top Nav ────────────────────────────────────────────────────────────── */
+.top-nav {
+    height: var(--header-h);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    font-size: 10px;
+}
+
+.top-nav .nav-center {
+    flex: 1;
+    text-align: center;
+    color: var(--text);
+}
+
+.top-nav .nav-left,
+.top-nav .nav-right {
+    display: flex;
+    gap: 20px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.container {
+    display: flex;
+    height: calc(100vh - var(--header-h) - var(--footer-h));
+    gap: 0;
+    overflow: hidden;
+}
+
+/* ── Panels ─────────────────────────────────────────────────────────────── */
+.panel {
+    border-right: 1px solid var(--border);
+    background: var(--bg2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.left-panel {
+    width: var(--panel-w-l);
+    min-width: var(--panel-w-l);
+    border-right: 1px solid var(--border);
+}
+
+.right-panel {
+    width: var(--panel-w-r);
+    min-width: var(--panel-w-r);
+    border-left: 1px solid var(--border);
+    border-right: none;
+}
+
+.center-panel {
+    flex: 1;
+    border: none;
+    position: relative;
+    background: #020a04;
+}
+
+/* ── Widgets ─────────────────────────────────────────────────────────────── */
+.widget {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+}
+
+.widget-title {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0;
+    gap: 8px;
+}
+
+.bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--text-mute);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 6px var(--border-glow);
+}
+
+.status-ok {
+    color: var(--text);
+}
+
+.status-proc {
+    color: var(--accent);
+    animation: blink 1.2s infinite;
+}
+
+.glow-text {
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent);
+}
+
+/* ── Clock Widget ────────────────────────────────────────────────────────── */
+.clock-widget {
+    padding: 14px 12px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+#clock {
+    font-size: 36px;
+    font-weight: bold;
+    text-shadow: 0 0 20px var(--border-glow), 0 0 40px rgba(13, 224, 80, 0.3);
+    letter-spacing: 4px;
+    line-height: 1;
+}
+
+.uptime-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+}
+
+/* ── Center Panel – Three.js Canvas ──────────────────────────────────────── */
+.terminal-header {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    height: 28px;
+    font-size: 10px;
+    color: var(--text-dim);
+    gap: 2px;
+}
+
+.tab {
+    padding: 4px 14px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+}
+
+.tab.active {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--border-glow);
+}
+
+#3d-container {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    bottom: 36px;
+}
+
+#3d-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.status-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 0 16px;
+    background: rgba(2, 10, 4, 0.9);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+.status-overlay span {
+    color: var(--accent);
+}
+
+/* ── Terminal widget ─────────────────────────────────────────────────────── */
+.terminal-widget {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.terminal-content {
+    flex: 1;
+    overflow-y: auto;
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding: 4px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.terminal-content span.prompt {
+    color: var(--text);
+}
+
+/* ── Radar ────────────────────────────────────────────────────────────────── */
+.radar {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 12px auto;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: radial-gradient(circle, #031208 30%, #020a04 100%);
+}
+
+.radar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle at center,
+            transparent 0, transparent 20px,
+            var(--border) 20px, var(--border) 21px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px),
+        linear-gradient(0deg, var(--border) 1px, transparent 1px);
+    background-size: 100%, 25%, 25%;
+}
+
+.sweep {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    height: 2px;
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--border-glow), transparent);
+    animation: sweep 3s linear infinite;
+    margin-top: -1px;
+    box-shadow: 0 0 10px var(--border-glow);
+}
+
+@keyframes sweep {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Bottom Bar / Keyboard ────────────────────────────────────────────────── */
+.bottom-bar {
+    height: var(--footer-h);
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.keyboard-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: rgba(13, 224, 80, 0.05);
+    color: var(--text-dim);
+    padding: 4px 10px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    border-radius: 3px;
+    min-width: 38px;
+    transition: all 0.1s;
+}
+
+.key:hover {
+    background: rgba(13, 224, 80, 0.15);
+    color: var(--text);
+}
+
+.key.spacebar {
+    min-width: 160px;
+}
+
+/* ── Animations ─────────────────────────────────────────────────────────── */
+@keyframes blink {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.2;
+    }
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+}
+
+/* ── Tab content panels ─────────────────────────────────────────────────── */
+.tab-content {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    bottom: 36px;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+}
+
+.tab-content.active {
+    display: flex;
+}
+
+/* ── Kinematics tab layout ───────────────────────────────────────────────── */
+.kin-layout {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    overflow: hidden;
+}
+
+.kin-gauges {
+    width: 210px;
+    min-width: 210px;
+    border-right: 1px solid var(--border);
+    padding: 12px 12px;
+    overflow-y: auto;
+    font-size: 11px;
+}
+
+.kin-joint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 0;
+    font-size: 10px;
+}
+
+.kin-joint>span:first-child {
+    width: 90px;
+    min-width: 90px;
+    color: var(--text-dim);
+}
+
+.kin-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--text-mute);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.kin-bar-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    transition: width 0.2s;
+    box-shadow: 0 0 6px var(--border-glow);
+}
+
+.kin-eq {
+    font-size: 9px;
+    color: var(--text-dim);
+    margin: 4px 0;
+    padding: 2px 4px;
+    border-left: 2px solid var(--border);
+}
+
+/* ── AI Debug tab layout ─────────────────────────────────────────────────── */
+.ai-layout {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    overflow: hidden;
+}
+
+.ai-stats {
+    width: 210px;
+    min-width: 210px;
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    font-size: 11px;
+}
+
+.ai-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    font-size: 10px;
+    border-bottom: 1px solid rgba(13, 224, 80, 0.05);
+}
+
+.ai-row>span:first-child {
+    color: var(--text-dim);
+}
+
+/* ── Status: offline (real AI availability) ─────────────────────────────── */
+.status-off {
+    color: var(--text-mute);
+}
+
+/* ── Tablet camera controls ─────────────────────────────────────────────── */
+.cam-btn {
+    width: 100%;
+    min-height: 44px;
+    margin: 4px 0 8px;
+    padding: 10px 12px;
+    font-family: var(--font);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--bg);
+    background: var(--text);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(13, 224, 80, 0.45);
+    touch-action: manipulation;
+}
+.cam-btn:active {
+    transform: scale(0.98);
+}
+.cam-btn.on {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 79, 0, 0.45);
+}
+.cam-pill {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-mute);
+}
+.cam-pill.live {
+    color: var(--text);
+    text-shadow: 0 0 8px var(--border-glow);
+}
+.cam-pill.busy {
+    color: var(--accent);
+    animation: blink 1.2s infinite;
+}
+.cam-pill.err {
+    color: var(--red);
+}
+.cam-hint {
+    font-size: 9px;
+    line-height: 1.5;
+    color: var(--text-mute);
+    margin: 2px 0 6px;
+}
+
+/* ── Camera feed frame (backend img + local video share one frame) ──────── */
+.backend-feed-wrap {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 255, 119, 0.3);
+    max-width: min(320px, 38vw);
+}
+.backend-feed-wrap img,
+.backend-feed-wrap video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.local-cam-wrap {
+    position: relative;
+    width: 100%;
+}
+.local-cam-wrap video {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+#local-cam-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ── Status-overlay action buttons (3D tab) ───────────────────────────────── */
+.overlay-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+.overlay-btn {
+    min-height: 32px;
+    padding: 6px 12px;
+    font-family: var(--font);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    background: rgba(13, 224, 80, 0.08);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.overlay-btn:active {
+    background: rgba(13, 224, 80, 0.2);
+}
+.overlay-btn.on {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+}
+.feed-label {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ── Touch-first responsive layout (tablet) ────────────────────────────────
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Narrow laptop / tablet landscape — slim the side panels */
+@media (max-width: 1100px) {
+    :root {
+        --panel-w-l: 220px;
+        --panel-w-r: 230px;
+    }
+    #clock {
+        font-size: 28px;
+    }
+    .top-nav .nav-left,
+    .top-nav .nav-right {
+        gap: 10px;
+    }
+}
+
+/* Tablet portrait and small landscape — stack the panels, 3D view first */
+@media (max-width: 900px) {
+    html,
+    body {
+        overflow: auto;
+        height: auto;
+        font-size: 13px;
+    }
+    .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+    }
+    .top-nav .nav-left span:nth-child(n+2),
+    .top-nav .nav-right span:nth-child(n+2) {
+        display: none;
+    }
+    .container {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+    .center-panel {
+        order: -1;
+        flex: none;
+        height: 62vh;
+        min-height: 430px;
+        width: 100%;
+        border-bottom: 1px solid var(--border);
+    }
+    .left-panel,
+    .right-panel {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .left-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .left-panel .clock-widget,
+    .left-panel .widget {
+        border-bottom: 1px solid var(--border);
+    }
+    .terminal-widget {
+        max-height: 240px;
+    }
+    .radar {
+        width: 90px;
+        height: 90px;
+    }
+    .tab {
+        min-height: 44px;
+        padding: 10px 16px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .terminal-header {
+        height: auto;
+        min-height: 44px;
+        flex-wrap: wrap;
+        padding: 4px 8px;
+        gap: 4px;
+    }
+    .tab-content {
+        top: 48px;
+    }
+    #3d-container {
+        top: 48px;
+    }
+    .status-overlay {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 36px;
+        gap: 8px 20px;
+        padding: 6px 12px;
+        font-size: 10px;
+    }
+    .kin-layout,
+    .ai-layout {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .kin-gauges,
+    .ai-stats {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow-y: visible;
+    }
+    #kin-canvas,
+    #ai-canvas {
+        max-width: 100%;
+        height: auto;
+    }
+    .backend-feed-wrap {
+        position: static;
+        max-width: 100%;
+        margin: 10px;
+        order: -1;
+    }
+    .bottom-bar .keyboard-row {
+        display: none;
+    }
+    .bottom-bar {
+        justify-content: center;
+        padding: 0 12px;
+    }
+}
+
+/* Coarse pointers (touch) — bigger tap targets everywhere */
+@media (pointer: coarse) {
+    .tab {
+        min-height: 44px;
+        padding: 10px 16px;
+    }
+    .stat-row {
+        margin: 6px 0;
+    }
+}
+/* ── Boot sequence overlay ─────────────────────────────────────────────────── */
+#boot-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #020a04;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#boot-overlay.boot-done {
+    opacity: 0;
+    pointer-events: none;
+}
+.boot-inner {
+    width: min(520px, 88vw);
+    text-align: left;
+}
+.boot-title {
+    font-size: clamp(34px, 8vw, 56px);
+    letter-spacing: 0.08em;
+    color: var(--text);
+    text-shadow: 0 0 24px rgba(13, 224, 80, 0.45);
+    line-height: 1;
+}
+.boot-sub {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    margin: 10px 0 28px;
+}
+.boot-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-dim);
+    padding: 5px 0;
+}
+.boot-dots {
+    flex: 1;
+    border-bottom: 1px dotted var(--border);
+    transform: translateY(-3px);
+}
+.boot-state {
+    color: var(--text-mute);
+    min-width: 34px;
+    text-align: right;
+}
+.boot-state.ok {
+    color: var(--accent);
+}
+.boot-state.err {
+    color: var(--accent2);
+}
+.boot-hint {
+    margin-top: 28px;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--text-mute);
+    text-align: center;
+    animation: boot-blink 1.4s steps(2, start) infinite;
+}
+@keyframes boot-blink {
+    to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #boot-overlay { display: none; }
+    .boot-hint { animation: none; }
+}
+
+/* ── PITCH tab ─────────────────────────────────────────────────────────────── */
+.tab-pitch {
+    color: var(--accent) !important;
+}
+.tab-pitch.active {
+    color: var(--text) !important;
+    border-color: var(--accent);
+}
+#tab-pitch {
+    overflow-y: auto;
+}
+.pitch {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 24px 20px;
+    width: 100%;
+}
+.pitch-head {
+    font-size: clamp(26px, 4.5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    text-shadow: 0 0 22px rgba(13, 224, 80, 0.35);
+    margin-bottom: 14px;
+}
+.pitch-sub {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    max-width: 68ch;
+    margin-bottom: 22px;
+}
+.pitch-pipe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 26px;
+}
+.pipe-node {
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 8px 10px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+.pipe-arrow {
+    color: var(--accent);
+    font-size: 14px;
+}
+.pitch-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 24px;
+}
+.pitch-col p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-dim);
+}
+.pitch-steps {
+    list-style: none;
+    counter-reset: step;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-dim);
+}
+.pitch-steps li {
+    counter-increment: step;
+    padding: 5px 0 5px 34px;
+    position: relative;
+}
+.pitch-steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 13px;
+}
+.pitch-note {
+    margin-top: 12px;
+    font-size: 11px !important;
+    line-height: 1.55 !important;
+    color: var(--text-mute) !important;
+}
+.pitch-credit {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+    text-align: center;
+}
+@media (max-width: 900px) {
+    .pitch-cols {
+        grid-template-columns: 1fr;
+    }
+    .pitch {
+        padding: 20px 16px 16px;
+    }
+}
+
+/* ── Gesture chips (AI Debug) ──────────────────────────────────────────────── */
+.gesture-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 2px;
+}
+.g-chip {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 9px;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.g-chip.on {
+    color: #03130a;
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(0, 255, 204, 0.45);
+}
+
+/* ── AI Debug refresh (v7) — cards, big status line, status dots ── */
+.ai-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: rgba(13, 224, 80, 0.04);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+.ai-card .widget-title { margin-bottom: 8px; }
+
+/* Big, obvious camera status line */
+.cam-status-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    padding: 10px 12px;
+    margin: 2px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    min-height: 48px;
+}
+.cam-status-line.st-tracking { border-color: var(--border-glow); color: var(--text); }
+.cam-status-line.st-waiting,
+.cam-status-line.st-loading { border-color: var(--accent); color: var(--accent); }
+.cam-status-line.st-denied,
+.cam-status-line.st-error { border-color: var(--red); color: #ff8888; }
+#cam-status-text { flex: 1; }
+.cam-dot {
+    width: 12px; height: 12px; min-width: 12px;
+    border-radius: 50%;
+    background: var(--text-mute);
+}
+.cam-dot.d-live { background: var(--border-glow); box-shadow: 0 0 10px var(--border-glow); }
+.cam-dot.d-waiting, .cam-dot.d-loading { background: var(--accent); animation: blink 1s infinite; }
+.cam-dot.d-denied, .cam-dot.d-error { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+/* Small status dots next to CAMERA / STATUS / GESTURE rows */
+.dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--text-mute);
+    margin-right: 7px;
+    vertical-align: 1px;
+}
+.dot-live { background: var(--border-glow); box-shadow: 0 0 8px var(--border-glow); }
+.dot-busy { background: var(--accent); animation: blink 1s infinite; }
+.dot-err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.dot-off { background: var(--text-mute); }
+
+/* RETRY button on the status line */
+.cam-retry {
+    font-family: var(--font);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 8px 14px;
+    min-height: 36px;
+    color: #03130a;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.cam-retry:active { transform: scale(0.97); }
+
+/* Big readable live values on phone */
+.ai-val-big { font-size: 17px !important; }
+.ai-stats .ai-row { font-size: 11px; padding: 4px 0; }
+.ai-stats .ai-row > span:last-child { font-size: 13px; }
+.ai-stats .ai-row > span:last-child.ai-val-big { font-size: 17px; }
+
+/* Large unmissable ENABLE CAMERA button */
+.cam-btn {
+    min-height: 56px;
+    font-size: 16px;
+    padding: 14px 12px;
+}
+
+/* Gesture chips — bigger tap targets */
+.g-chip { font-size: 12px; padding: 9px 12px; }
+
+/* Velocity canvas + camera preview scale on small screens */
+.ai-vel-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 10px;
+}
+.ai-vel-note { font-size: 10px; color: var(--text-mute); text-align: center; }
+#ai-canvas { max-width: 100%; height: auto; }
+.backend-feed-wrap video, .backend-feed-wrap img { max-width: 100%; }
+
+@media (max-width: 900px) {
+    .ai-stats { padding: 10px; }
+    .cam-status-line { font-size: 16px; }
+    .ai-val-big { font-size: 19px !important; }
+    .ai-vel-wrap { padding: 6px; }
+    #ai-canvas { width: 100%; }
+    .backend-feed-wrap { margin: 10px 10px 0; }
+}

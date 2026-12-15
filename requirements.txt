@@ -1,0 +1,26 @@
+# GestoBot — requirements
+# Web dashboard (FastAPI server) — the only deps needed to host the demo:
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+# Hand tracking (server-side webcam bridge, used by the Pygame app and
+# the /video_feed endpoint — not needed when the browser does tracking):
+opencv-python>=4.9
+mediapipe>=0.10
+numpy>=1.26
+
+# Arduino serial bridge (optional — server runs in DEMO mode without it):
+pyserial>=3.5
+
+# Pygame desktop app (main/app.py) only:
+pygame>=2.5
+
+# AI voice/vision (main/app.py) only — need GROQ_API_KEY / KIMI_API_KEY in .env:
+groq>=0.9
+openai>=1.30
+
+# .env file support (optional):
+python-dotenv>=1.0
+
+# Voice recording (main/app.py) only — Windows: `pip install pipwin && pipwin install pyaudio`
+# pyaudio>=0.2.14

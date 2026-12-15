@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GestoBot V2 - Central Command Interface</title>
+    <link rel="stylesheet" href="/static/style.css?v=7">
+</head>
+
+<body>
+
+    <!-- ── Boot sequence overlay (real events drive the OKs; tap to skip) ─────── -->
+    <div id="boot-overlay" role="status" aria-label="GestoBot boot sequence">
+        <div class="boot-inner">
+            <div class="boot-title">GESTOBOT V2</div>
+            <div class="boot-sub">CENTRAL COMMAND // BOOT SEQUENCE</div>
+            <div class="boot-lines">
+                <div class="boot-line"><span>STL ASSEMBLY</span><span class="boot-dots"></span><span id="boot-l1" class="boot-state">…</span></div>
+                <div class="boot-line"><span>PROCEDURAL HAND</span><span class="boot-dots"></span><span id="boot-l2" class="boot-state">…</span></div>
+                <div class="boot-line"><span>TELEMETRY LINK</span><span class="boot-dots"></span><span id="boot-l3" class="boot-state">…</span></div>
+                <div class="boot-line"><span>GESTURE ENGINE</span><span class="boot-dots"></span><span id="boot-l4" class="boot-state">…</span></div>
+            </div>
+            <div class="boot-hint">TAP ANYWHERE TO SKIP</div>
+        </div>
+    </div>
+
+    <!-- ── Top Nav ─────────────────────────────────────────────────────────────── -->
+    <nav class="top-nav">
+        <div class="nav-left">
+            <span>PANEL</span><span>SYSTEM</span>
+        </div>
+        <div class="nav-center">TERMINAL</div>
+        <div class="nav-right">
+            <span>MAIN SHELL</span><span>PANEL</span><span>NETWORK</span>
+        </div>
+    </nav>
+
+    <!-- ── Main Layout ─────────────────────────────────────────────────────────── -->
+    <div class="container">
+
+        <!-- ──────── LEFT PANEL ──────────────────────────────────────────────────── -->
+        <aside class="panel left-panel">
+
+            <!-- Clock -->
+            <div class="clock-widget">
+                <div id="clock">--:--:--</div>
+                <div class="uptime-row">
+                    <span>UPTIME</span>
+                    <span id="uptime">00:00:00</span>
+                    <span class="glow-text">ONLINE</span>
+                </div>
+            </div>
+
+            <!-- System Load -->
+            <div class="widget">
+                <div class="widget-title">System Load</div>
+                <div class="stat-row">
+                    <span>CPU</span>
+                    <div class="bar-bg">
+                        <div class="bar-fill" id="cpu-bar" style="width:0%"></div>
+                    </div>
+                    <span id="cpu-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>RAM</span>
+                    <div class="bar-bg">
+                        <div class="bar-fill" id="ram-bar" style="width:0%"></div>
+                    </div>
+                    <span id="ram-val">0GB</span>
+                </div>
+                <div class="stat-row">
+                    <span>PING</span>
+                    <div class="bar-bg">
+                        <div class="bar-fill" id="ping-bar" style="width:30%"></div>
+                    </div>
+                    <span id="ping-val">0ms</span>
+                </div>
+            </div>
+
+            <!-- MPU6050 Telemetry -->
+            <div class="widget">
+                <div class="widget-title">MPU6050 Telemetry</div>
+                <div class="stat-row"><span>PITCH</span><span id="pitch-val" class="glow-text">0.00°</span></div>
+                <div class="stat-row"><span>ROLL</span> <span id="roll-val" class="glow-text">0.00°</span></div>
+                <div class="stat-row"><span>YAW</span> <span id="yaw-val" class="glow-text">0.00°</span></div>
+            </div>
+
+            <!-- Source/Mode -->
+            <div class="widget">
+                <div class="widget-title">Input Source</div>
+                <div class="stat-row"><span>MODE</span> <span id="source-label" class="glow-text">DEMO</span></div>
+                <div class="stat-row"><span>HAND</span> <span id="hand-status" class="status-ok">---</span></div>
+                <div class="stat-row"><span>GESTURE</span><span id="gesture-val" class="glow-text">NONE</span></div>
+            </div>
+
+            <!-- AI Brain Pipeline -->
+            <div class="widget">
+                <div class="widget-title">AI Brain Pipeline</div>
+                <div class="stat-row"><span>Groq Whisper</span><span id="ai-groq" class="status-off">OFFLINE</span></div>
+                <div class="stat-row"><span>KIMI K2 Core</span><span id="ai-state" class="status-off">OFFLINE</span>
+                </div>
+                <div class="stat-row"><span>Kitten TTS</span> <span id="ai-tts" class="status-off">OFFLINE</span></div>
+            </div>
+
+        </aside>
+
+        <!-- ──────── CENTER PANEL ─────────────────────────────────────────────────── -->
+        <main class="panel center-panel">
+
+            <!-- Tab header -->
+            <div class="terminal-header">
+                <div class="tab active" data-tab="render" onclick="switchTab('render')">GestoBot V2 – 5-DOF 3D Render
+                </div>
+                <div class="tab" data-tab="kinematics" onclick="switchTab('kinematics')">Kinematics</div>
+                <div class="tab" data-tab="aidebug" onclick="switchTab('aidebug')">AI Debug</div>
+                <div class="tab tab-pitch" data-tab="pitch" onclick="switchTab('pitch')">★ PITCH</div>
+                <span style="flex:1"></span>
+                <span style="font-size:10px;color:var(--text-mute)">SYS.ID: 0x9F4B</span>
+            </div>
+
+            <!-- ── TAB: 3D Render ──────────────────────────────────────────────────── -->
+            <div id="tab-render" class="tab-content active">
+                <div id="3d-container"></div>
+                <div class="status-overlay">
+                    <span>TARGET: <span id="pos-target" style="color:var(--text)">[ 0.0, 0.0, 0.0 ]</span></span>
+                    <span>SERVOS: <span id="servo-vals" style="color:var(--text)">&lt;90, 90, 90, 90,
+                            90&gt;</span></span>
+                    <span id="ws-badge" style="color:var(--text-mute)">⬤ CONNECTING…</span>
+                    <span class="overlay-actions">
+                        <button id="cam-btn-mini" class="overlay-btn" type="button">📷 CAMERA</button>
+                        <button id="reset-view-btn" class="overlay-btn" type="button" onclick="window.__resetView && window.__resetView()">⟲ RESET VIEW</button>
+                        <button id="fullscreen-btn" class="overlay-btn" type="button" onclick="window.__toggleFullscreen && window.__toggleFullscreen()">⛶ FULLSCREEN</button>
+                    </span>
+                </div>
+            </div>
+
+            <!-- ── TAB: Kinematics ─────────────────────────────────────────────────── -->
+            <div id="tab-kinematics" class="tab-content" style="display:none">
+                <div class="kin-layout">
+
+                    <!-- Joint angle gauges -->
+                    <div class="kin-gauges">
+                        <div class="widget-title">Joint Angles</div>
+                        <div class="kin-joint"><span>BASE (J1)</span>
+                            <div class="kin-bar-bg">
+                                <div class="kin-bar-fill" id="kin-base" style="width:50%"></div>
+                            </div><span id="kin-base-val">90°</span>
+                        </div>
+                        <div class="kin-joint"><span>SHOULDER (J2)</span>
+                            <div class="kin-bar-bg">
+                                <div class="kin-bar-fill" id="kin-shoulder" style="width:50%"></div>
+                            </div><span id="kin-shoulder-val">90°</span>
+                        </div>
+                        <div class="kin-joint"><span>ELBOW (J3)</span>
+                            <div class="kin-bar-bg">
+                                <div class="kin-bar-fill" id="kin-elbow" style="width:50%"></div>
+                            </div><span id="kin-elbow-val">90°</span>
+                        </div>
+                        <div class="kin-joint"><span>WRIST (J4)</span>
+                            <div class="kin-bar-bg">
+                                <div class="kin-bar-fill" id="kin-wrist" style="width:50%"></div>
+                            </div><span id="kin-wrist-val">90°</span>
+                        </div>
+                        <div class="kin-joint"><span>GRIPPER (J5)</span>
+                            <div class="kin-bar-bg">
+                                <div class="kin-bar-fill" id="kin-gripper" style="width:0%"></div>
+                            </div><span id="kin-gripper-val">0°</span>
+                        </div>
+
+                        <div class="widget-title" style="margin-top:14px">IK Solution</div>
+                        <div class="kin-eq">θ<sub>1</sub> = atan2(Yee, Xee)</div>
+                        <div class="kin-eq">cos(θ<sub>3</sub>) = (r² - L1² - L2²) / 2L1L2</div>
+                        <div class="kin-eq">L1 = 200mm &nbsp;|&nbsp; L2 = 180mm</div>
+                        <div class="kin-eq" id="kin-reach">Reach: --- mm</div>
+                        <div class="kin-eq" id="kin-mode">Mode: COARSE</div>
+                    </div>
+
+                    <!-- 2D arm diagram canvas -->
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                        <div class="widget-title">Kinematic Chain (2D View)</div>
+                        <canvas id="kin-canvas" width="420" height="380"
+                            style="border:1px solid var(--border);background:#020a04;border-radius:4px"></canvas>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── TAB: AI Debug ──────────────────────────────────────────────────── -->
+            <div id="tab-aidebug" class="tab-content" style="display:none">
+                <div class="ai-layout">
+
+                    <!-- Backend Webcam Feed with Hand Tracking -->
+                    <div class="backend-feed-wrap">
+                        <img id="backend-feed" src="/video_feed" width="640" height="480"
+                            style="display:block" />
+                        <div class="local-cam-wrap">
+                            <video id="local-cam" autoplay playsinline muted
+                                style="display:none;transform:scaleX(-1)"></video>
+                            <canvas id="local-cam-overlay" style="display:none;transform:scaleX(-1)"></canvas>
+                        </div>
+                        <div class="feed-label">
+                            <span id="feed-label-text">BACKEND CAMERA + MEDIAPIPE</span>
+                        </div>
+                    </div>
+
+                    <!-- Left stats -->
+                    <div class="ai-stats">
+                        <section class="ai-card">
+                            <div class="widget-title">Tablet Camera</div>
+                            <button id="cam-btn" class="cam-btn" type="button">📷 ENABLE CAMERA</button>
+                            <div id="cam-status-line" class="cam-status-line st-off"><span class="cam-dot d-off" id="cam-dot"></span><span id="cam-status-text">CAMERA OFF</span><button id="cam-retry" class="cam-retry" type="button" hidden>RETRY</button></div>
+                            <div class="ai-row"><span><span class="dot dot-off" id="dot-cam"></span>CAMERA</span> <span id="cam-status" class="cam-pill">OFF</span></div>
+                            <div class="cam-hint">Uses this tablet's camera to drive the arm. No camera → demo mode keeps running.</div>
+                        </section>
+
+                        <section class="ai-card">
+                            <div class="widget-title">Hand Tracking</div>
+                            <div class="ai-row"><span><span class="dot dot-off" id="dot-hand"></span>STATUS</span> <span id="ai-hand-status" class="glow-text ai-val-big">NO HAND</span></div>
+                            <div class="ai-row"><span><span class="dot dot-off" id="dot-gesture"></span>GESTURE</span> <span id="ai-gesture" class="glow-text ai-val-big">NONE</span></div>
+                            <div class="gesture-chips">
+                                <span class="g-chip" data-g="open_hand">OPEN HAND</span>
+                                <span class="g-chip" data-g="fist">FIST</span>
+                                <span class="g-chip" data-g="peace">PEACE</span>
+                                <span class="g-chip" data-g="point">POINT</span>
+                            </div>
+                            <div class="ai-row"><span>CONTROL</span> <span id="ai-mode" class="status-ok">COARSE</span></div>
+                            <div class="ai-row"><span>LATENCY</span> <span id="ai-latency" class="glow-text">0 ms</span></div>
+                            <div class="ai-row"><span>FPS</span> <span id="ai-fps" class="glow-text">0</span></div>
+                            <div class="ai-row"><span>FRAME #</span> <span id="ai-frames" class="status-ok">0</span></div>
+                        </section>
+
+                        <section class="ai-card">
+                            <div class="widget-title">IK Output</div>
+                            <div class="ai-row"><span>TARGET X</span> <span id="ai-tx" class="glow-text">400 px</span></div>
+                            <div class="ai-row"><span>TARGET Y</span> <span id="ai-ty" class="glow-text">300 px</span></div>
+                            <div class="ai-row"><span>VEL X</span> <span id="ai-vx">0.0</span></div>
+                            <div class="ai-row"><span>VEL Y</span> <span id="ai-vy">0.0</span></div>
+                            <div class="ai-row"><span>SHOULDER θ</span> <span id="ai-sh" class="glow-text ai-val-big">0°</span></div>
+                            <div class="ai-row"><span>ELBOW θ</span> <span id="ai-el" class="glow-text ai-val-big">0°</span></div>
+                        </section>
+
+                        <section class="ai-card">
+                            <div class="widget-title">AI Pipeline</div>
+                            <div class="ai-row"><span>GROQ WHISPER</span><span id="ai-groq-2" class="status-off">OFFLINE</span></div>
+                            <div class="ai-row"><span>KIMI K2</span> <span id="ai-kimi" class="status-off">OFFLINE</span></div>
+                            <div class="ai-row"><span>KITTEN TTS</span> <span id="ai-tts-2" class="status-off">OFFLINE</span></div>
+                            <div class="ai-row"><span>LAST INTENT</span> <span id="ai-intent" class="glow-text">---</span></div>
+                        </section>
+                    </div>
+
+                    <!-- Right: live velocity vector plot -->
+                    <div class="ai-vel-wrap">
+                        <div class="widget-title">Velocity Vector &amp; Target</div>
+                        <canvas id="ai-canvas" width="420" height="350"
+                            style="border:1px solid var(--border);background:#020a04;border-radius:4px"></canvas>
+                        <div class="ai-vel-note">
+                            Cross-hair = arm target &nbsp;|&nbsp; Arrow = velocity vector<br>
+                            <span style="color:var(--text)">Move hand in front of webcam to control</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── TAB: PITCH ──────────────────────────────────────────────────── -->
+            <div id="tab-pitch" class="tab-content" style="display:none">
+                <div class="pitch">
+                    <h1 class="pitch-head">YOUR HAND IS THE CONTROLLER.</h1>
+                    <p class="pitch-sub">GestoBot V2 — a 5-DOF robotic arm training simulator driven entirely by
+                        hand gestures. No joystick. No teach pendant. No code. Move your hand, the arm follows.
+                        Make a fist, the gripper closes.</p>
+
+                    <div class="pitch-pipe">
+                        <span class="pipe-node">TABLET CAMERA</span><span class="pipe-arrow">→</span>
+                        <span class="pipe-node">MEDIAPIPE · 21 LANDMARKS</span><span class="pipe-arrow">→</span>
+                        <span class="pipe-node">WEBSOCKET · 20 Hz</span><span class="pipe-arrow">→</span>
+                        <span class="pipe-node">SERVO SOLVER · 5-DOF</span><span class="pipe-arrow">→</span>
+                        <span class="pipe-node">3D TWIN + ARDUINO</span>
+                    </div>
+
+                    <div class="pitch-cols">
+                        <div class="pitch-col">
+                            <div class="widget-title">THE PROBLEM</div>
+                            <p>Robot arms are powerful and hard to drive. Joysticks take training, teach pendants
+                                cost money, and every new operator starts from zero. The interface is the bottleneck,
+                                not the hardware.</p>
+                        </div>
+                        <div class="pitch-col">
+                            <div class="widget-title">THE SOLUTION</div>
+                            <p>Your hand already knows how to reach and grab. GestoBot reads 21 hand landmarks
+                                on-device with MediaPipe, solves five servo angles in real time, and mirrors
+                                every move on a live 3D twin — and on the Arduino hardware. The learning curve
+                                is zero seconds.</p>
+                        </div>
+                    </div>
+
+                    <div class="pitch-cols">
+                        <div class="pitch-col">
+                            <div class="widget-title">60-SECOND DEMO</div>
+                            <ol class="pitch-steps">
+                                <li>Raise your hand in front of the tablet camera — the arm wakes.</li>
+                                <li>Move left / right — the base rotates to follow.</li>
+                                <li>Move up / down — the shoulder tracks your height.</li>
+                                <li>Make a fist — the gripper closes. Open your palm — it opens.</li>
+                                <li>Switch to the Kinematics tab — every joint angle is live.</li>
+                            </ol>
+                        </div>
+                        <div class="pitch-col">
+                            <div class="widget-title">LIVE PROOF — THIS PAGE, RIGHT NOW</div>
+                            <div class="ai-row"><span>SOURCE</span> <span id="pitch-source" class="glow-text">—</span></div>
+                            <div class="ai-row"><span>GESTURE</span> <span id="pitch-gesture" class="glow-text">—</span></div>
+                            <div class="ai-row"><span>TRACKING</span> <span id="pitch-fps" class="glow-text">—</span></div>
+                            <div class="ai-row"><span>LATENCY</span> <span id="pitch-latency" class="glow-text">—</span></div>
+                            <p class="pitch-note">Hand tracking runs on-device in the browser; the voice layer
+                                (Groq Whisper + Kimi K2 + Kitten TTS) is designed into the architecture and
+                                offline in this hosted demo.</p>
+                        </div>
+                    </div>
+
+                    <p class="pitch-credit">TEAM 15 — E Jinesh Goud · K. Shiva Shanthan · K. Shiva Kumar &nbsp;|&nbsp;
+                        Guide: Dr. P. V. Kumar &nbsp;|&nbsp; Anurag University</p>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ──────── RIGHT PANEL ──────────────────────────────────────────────────── -->
+        <aside class="panel right-panel">
+            <div class="widget" style="font-size:10px;color:var(--text-dim);padding:6px 12px">
+                MAIN SHELL – TTY1
+            </div>
+            <div class="terminal-widget">
+                <div class="terminal-content" id="terminal-logs"></div>
+            </div>
+            <div class="widget" style="padding:8px 12px">
+                <div class="widget-title">World View</div>
+                <div class="radar">
+                    <div class="sweep"></div>
+                </div>
+            </div>
+        </aside>
+
+    </div><!-- /container -->
+
+    <!-- ── Bottom Bar ─────────────────────────────────────────────────────────── -->
+    <footer class="bottom-bar">
+        <div class="keyboard-row">
+            <div class="key">ESC</div>
+            <div class="key">CTRL</div>
+            <div class="key">SYS</div>
+            <div class="key">MODE</div>
+            <div class="key spacebar"></div>
+            <div class="key">ALT</div>
+            <div class="key">ENTER</div>
+        </div>
+        <span style="font-size:10px;color:var(--text-mute)">MOUNT /USED 55%</span>
+    </footer>
+
+    <!-- ── Scripts (all vendored locally — no CDN needed) ─────────────────── -->
+    <script src="/static/vendor/three.min.js"></script>
+    <script src="/static/vendor/OrbitControls.js"></script>
+    <script src="/static/vendor/STLLoader.js"></script>
+    <script src="/static/app.js?v=11"></script>
+    <script src="/static/tabs.js?v=7"></script>
+    <script type="module" src="/static/camera.js?v=8"></script>
+</body>
+
+</html>
