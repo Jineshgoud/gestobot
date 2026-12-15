@@ -1,4 +1,4 @@
-# GestoBot — AI-Powered Gesture-Controlled Robotic Arm Training Simulator
+# GestoBot - AI-Powered Gesture-Controlled Robotic Arm Training Simulator
 
 Anurag University mini project, Team 15. Two apps in one repo:
 
